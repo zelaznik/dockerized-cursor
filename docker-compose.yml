@@ -1,0 +1,16 @@
+services:
+  main:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        UID: ${USER_ID:-1000}
+        GID: ${GROUP_ID:-1000}
+    tty: true
+    stdin_open: true
+    volumes:
+      - claude_config:/home/ubuntu/.claude
+    command: "claude"
+
+volumes:
+  claude_config:
