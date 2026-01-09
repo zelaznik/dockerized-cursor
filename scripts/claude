@@ -1,5 +1,0 @@
-#!/bin/bash
-
-# Generate a volume name based on the current directory path
-# This ensures each project gets its own isolated .claude settings
-dockerized-claude-container claude $@

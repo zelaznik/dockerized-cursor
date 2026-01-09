@@ -9,8 +9,8 @@ services:
     tty: true
     stdin_open: true
     volumes:
-      - claude_config:/home/ubuntu/.claude
-    command: "claude"
+      - cursor_config:/home/ubuntu/.cursor
+    command: "agent"
 
 volumes:
-  claude_config:
+  cursor_config:

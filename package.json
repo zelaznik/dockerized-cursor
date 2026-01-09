@@ -1,7 +1,7 @@
 {
-  "name": "claude_code_in_docker",
+  "name": "cursor_cli_in_docker",
   "version": "1.0.0",
-  "description": "",
+  "description": "Dockerized Cursor CLI for isolated AI agent execution",
   "license": "ISC",
   "author": "",
   "type": "commonjs",
