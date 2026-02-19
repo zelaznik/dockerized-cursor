@@ -11,6 +11,7 @@ RUN apt-get update && \
     apt-get install -y \
         bash \
         curl \
+        git \
         jq \
         less \
         lsof \
@@ -24,7 +25,7 @@ RUN chown -R ubuntu:ubuntu /top
 
 USER ubuntu
 
-RUN curl https://cursor.com/install -fsS | bash
+RUN curl -fsSL https://cursor.com/install | bash
 
 # Set PATH as environment variable so it's available to all processes (not just interactive shells)
 ENV PATH="/home/ubuntu/.local/bin:$PATH"
