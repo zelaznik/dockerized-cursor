@@ -29,8 +29,12 @@ RUN curl -fsSL https://cursor.com/install | bash
 
 # Set PATH as environment variable so it's available to all processes (not just interactive shells)
 ENV PATH="/home/ubuntu/.local/bin:$PATH"
-# Create .cursor directory so volume inherits correct ownership
-RUN mkdir -p /home/ubuntu/.cursor
+# Create .cursor directory and the xdg-config subdirectory so the volume
+# inherits correct ownership, and pre-create ~/.config/cursor as a symlink
+# so the Cursor CLI's auth (written to the XDG path) lands in the volume.
+RUN mkdir -p /home/ubuntu/.cursor/xdg-config && \
+    mkdir -p /home/ubuntu/.config && \
+    ln -s /home/ubuntu/.cursor/xdg-config /home/ubuntu/.config/cursor
 
 COPY --chown=ubuntu:ubuntu . .
 COPY --chown=ubuntu:ubuntu entrypoint.sh /usr/local/bin/entrypoint.sh

@@ -1,39 +1,27 @@
 #!/bin/bash
 set -e
 
-# Cursor CLI uses different configuration structure than Claude Code
-# Global config: ~/.cursor/cli-config.json
-# Project config: <project>/.cursor/cli.json
-# MCP config: <project>/.cursor/mcp.json
-# Chat history: SQLite databases in ~/.cursor (or subdirectories)
-
 CURSOR_DIR="/home/ubuntu/.cursor"
+XDG_CURSOR_DIR="${CURSOR_DIR}/xdg-config"
 
-# Create .cursor directory if it doesn't exist
+# Create .cursor directory (backed by the persisted volume)
 mkdir -p "${CURSOR_DIR}"
 
-# Initialize global cli-config.json if it doesn't exist
-if [ ! -f "${CURSOR_DIR}/cli-config.json" ]; then
-  echo '{}' > "${CURSOR_DIR}/cli-config.json"
+# The Cursor CLI stores auth at ~/.config/cursor/auth.json (XDG path), not
+# inside ~/.cursor/. We redirect ~/.config/cursor to a subdirectory of the
+# persisted volume via symlink, so credentials survive container restarts.
+mkdir -p "${XDG_CURSOR_DIR}"
+mkdir -p "/home/ubuntu/.config"
+
+if [ -e /home/ubuntu/.config/cursor ] && [ ! -L /home/ubuntu/.config/cursor ]; then
+  # It's a real directory (e.g. from a previous run without this fix).
+  # Merge its contents into the persisted location, then replace with symlink.
+  cp -rn /home/ubuntu/.config/cursor/. "${XDG_CURSOR_DIR}/" 2>/dev/null || true
+  rm -rf /home/ubuntu/.config/cursor
 fi
 
-# Ensure proper permissions
-chmod 644 "${CURSOR_DIR}/cli-config.json" 2>/dev/null || true
-
-# Create directory structure for cursor-cli data storage
-# This includes potential subdirectories for chat history, cache, etc.
-mkdir -p "${CURSOR_DIR}/cache" 2>/dev/null || true
-mkdir -p "${CURSOR_DIR}/logs" 2>/dev/null || true
-
-# Handle legacy .cursor.json if it exists (from Claude Code setup)
-# We'll preserve it but cursor-cli won't use it
-if [ -f "${CURSOR_DIR}/config.json" ] && [ ! -f "${CURSOR_DIR}/cli-config.json" ]; then
-  # If we have old config.json but no cli-config.json, we could migrate
-  # For now, we'll just ensure cli-config.json exists separately
-  echo '{}' > "${CURSOR_DIR}/cli-config.json"
+if [ ! -e /home/ubuntu/.config/cursor ]; then
+  ln -s "${XDG_CURSOR_DIR}" /home/ubuntu/.config/cursor
 fi
-
-# Project-level .cursor directory will be created by cursor-cli as needed
-# It's handled via the bind mount in dockerized-cursor-container script
 
 exec "$@"
